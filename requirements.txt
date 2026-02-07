@@ -9,8 +9,10 @@ email-validator
 passlib[bcrypt]
 python-jose[cryptography]
 # --- CORE DATA & MATH (OBLIGATORIOS) ---
-soccerdata==1.8.8
+soccerdata
 pandas>=2.0.0
 numpy>=1.24.0
 scipy>=1.10.0
 lxml>=4.9.0
+loguru
+scikit-learn

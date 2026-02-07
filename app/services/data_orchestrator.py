@@ -1,50 +1,42 @@
-from sqlmodel import Session
-from app.db.models import MatchCache
 from libs.soccerdata_adapter import SoccerDataAdapter
 from libs.predictor_adapter import PredictorAdapter
-import uuid
+from loguru import logger
 
 class DataOrchestrator:
-    def __init__(self, session: Session):
-        self.session = session
+    def __init__(self):
         self.scraper = SoccerDataAdapter()
         self.predictor = PredictorAdapter()
 
-    async def sync_data(self):
-        """Orquesta la descarga, predicción y guardado."""
-        print("🔄 Iniciando sincronización de datos...")
+    async def sync_data_test(self):
+        """
+        Flujo de Prueba de Integración:
+        1. Descargar Fixture (SoccerData)
+        2. Tomar los primeros 3 partidos
+        3. Pasarlos por el Predictor
+        """
+        logger.info("🔄 Iniciando Test de Sincronización...")
         
-        # 1. Obtener partidos reales
-        fixtures = self.scraper.fetch_upcoming_fixtures()
+        # 1. Obtener Partidos
+        fixtures = self.scraper.get_fixtures()
         
-        new_matches = 0
-        for f in fixtures:
-            # Generar ID único
-            match_id = f"{f['date'].strftime('%Y-%m-%d')}-{f['home_team']}-{f['away_team']}".replace(" ", "_")
+        if not fixtures:
+            return {"error": "No se pudieron descargar fixtures de SoccerData"}
+
+        processed_matches = []
+        logger.info(f"📅 Partidos encontrados: {len(fixtures)}. Procesando muestra...")
+
+        # 2. Procesar muestra pequeña
+        for match in fixtures[:3]: 
+            home = match.get('home_team')
+            away = match.get('away_team')
+            date = match.get('date')
+
+            # 3. Predecir
+            prediction = self.predictor.predict_match(home, away, date)
             
-            if self.session.get(MatchCache, match_id):
-                continue
-                
-            # 2. Calcular Predicciones
-            probs = self.predictor.predict_match(f['home_team'], f['away_team'])
+            processed_matches.append({
+                "match_info": match,
+                "prediction_result": prediction
+            })
             
-            # 3. Guardar
-            match = MatchCache(
-                id=match_id,
-                date=f['date'],
-                league=f['league'],
-                home_team=f['home_team'],
-                away_team=f['away_team'],
-                odds_home=2.0, # Placeholder MVP
-                odds_draw=3.0,
-                odds_away=3.5,
-                prob_home=probs['home'],
-                prob_draw=probs['draw'],
-                prob_away=probs['away'],
-                value_bet=(probs['home'] > 0.55) # Lógica simple MVP
-            )
-            self.session.add(match)
-            new_matches += 1
-            
-        self.session.commit()
-        print(f"✅ Sincronización completa. {new_matches} partidos nuevos.")
+        return processed_matches
