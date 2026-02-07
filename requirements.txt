@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+sqlmodel
+groq
+jinja2
+python-multipart
+httpx
+email-validator
+passlib[bcrypt]
+python-jose[cryptography]

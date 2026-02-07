@@ -1,0 +1,34 @@
+<tr
+    class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 {% if match.value_bet %}bg-green-100 dark:bg-green-900{% endif %}">
+    <td class="py-4 px-6">{{ match.date.strftime('%Y-%m-%d %H:%M') }}</td>
+    <td class="py-4 px-6">{{ match.league }}</td>
+    <td class="py-4 px-6 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+        {{ match.home_team }} vs {{ match.away_team }}
+    </td>
+    <td class="py-4 px-6">
+        {{ match.odds_home }} / {{ match.odds_draw }} / {{ match.odds_away }}
+    </td>
+    <td class="py-4 px-6">
+        {{ "%.2f"|format(match.prob_home) }} / {{ "%.2f"|format(match.prob_draw) }} / {{ "%.2f"|format(match.prob_away)
+        }}
+    </td>
+    <td class="py-4 px-6">
+        {% if match.value_bet %}
+        <span class="text-green-600 font-bold">YES</span>
+        {% else %}
+        <span class="text-gray-400">No</span>
+        {% endif %}
+    </td>
+    <td class="py-4 px-6">
+        <div id="analysis-{{ match.id }}">
+            {% if match.ai_analysis %}
+            {{ match.ai_analysis }}
+            {% else %}
+            <button hx-post="/api/analyze/{{ match.id }}" hx-target="#analysis-{{ match.id }}" hx-swap="innerHTML"
+                class="bg-indigo-500 hover:bg-indigo-700 text-white font-bold py-1 px-2 rounded text-xs">
+                Analyze
+            </button>
+            {% endif %}
+        </div>
+    </td>
+</tr>
